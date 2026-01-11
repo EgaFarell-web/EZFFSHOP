@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EZFFSHOP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;transition:background-color .3s,color .3s,transform .2s}
+        :root{
+            --primary-color:#123249;--secondary-color:#0f283a;--accent-color:#3b82f6;--text-light:#f3f4f6;
+            --text-dark:#1f2937;--bg-light:#f9fafb;--bg-dark:#123249;--card-light:#fff;--card-dark:#0f283a;
+            --border-light:#e5e7eb;--border-dark:#1e3a58;--success-color:#10b981;--warning-color:#f59e0b;--danger-color:#ef4444
+        }
+        body{min-height:100vh;background-color:var(--bg-light);color:var(--text-dark);transition:background-color .3s}
+        body.dark-mode{background-color:var(--bg-dark);color:var(--text-light)}
+        .container{max-width:1280px;margin:0 auto;padding:0 1rem}
+        
+        #loading-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,.8);
+            display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(4px)}
+        .loading-spinner{text-align:center;color:white}
+        .loading-spinner i{font-size:3rem;margin-bottom:1rem;animation:spin 1s linear infinite}
+        
+        .navbar{position:sticky;top:0;z-index:50;width:100%;padding:.75rem 1rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);
+            background-color:var(--card-light);border-bottom:1px solid var(--border-light);transition:all .3s}
+        body.dark-mode .navbar{background-color:var(--primary-color);border-bottom:1px solid var(--border-dark)}
+        .navbar-content{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+        .logo-container{display:flex;align-items:center;gap:1rem}
+        .mobile-menu-btn{display:block;background:none;border:none;color:var(--primary-color);font-size:1.5rem;cursor:pointer;padding:.5rem}
+        body.dark-mode .mobile-menu-btn{color:white}
+        .logo{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+        .logo-text{font-size:1.5rem;font-weight:900;letter-spacing:-.025em;color:var(--primary-color)}
+        body.dark-mode .logo-text{color:white}
+        .nav-links{display:none;align-items:center;gap:2rem;font-weight:500}
+        @media(min-width:768px){.nav-links{display:flex}}
+        .nav-link{display:flex;align-items:center;gap:.5rem;cursor:pointer;color:#6b7280;transition:color .2s}
+        .nav-link:hover{color:var(--accent-color)}body.dark-mode .nav-link{color:#d1d5db}
+        .nav-actions{display:flex;align-items:center;gap:1rem}
+        .theme-toggle{padding:.5rem;border-radius:9999px;background-color:#f3f4f6;color:#4b5563;cursor:pointer;transition:all .2s;border:none}
+        body.dark-mode .theme-toggle{background-color:#374151;color:#fbbf24}
+        .login-btn{background-color:var(--accent-color);color:white;padding:.5rem 1.25rem;border-radius:9999px;font-weight:700;
+            display:flex;align-items:center;gap:.5rem;cursor:pointer;border:none;transition:background-color .2s}
+        .login-btn:hover{background-color:#2563eb}
+        
+        .mobile-menu{position:fixed;top:0;left:-100%;width:70%;height:100%;background-color:var(--card-light);z-index:1000;
+            transition:left .3s ease;box-shadow:5px 0 15px rgba(0,0,0,.1);padding:2rem 1rem}
+        body.dark-mode .mobile-menu{background-color:var(--primary-color)}
+        .mobile-menu.active{left:0}
+        .mobile-menu-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border-light)}
+        body.dark-mode .mobile-menu-header{border-color:var(--border-dark)}
+        .mobile-menu-close{background:none;border:none;color:var(--text-dark);font-size:1.5rem;cursor:pointer}
+        body.dark-mode .mobile-menu-close{color:white}
+        .mobile-nav-links{display:flex;flex-direction:column;gap:1.5rem}
+        .mobile-nav-link{display:flex;align-items:center;gap:1rem;font-size:1.1rem;color:var(--text-dark);padding:.75rem;border-radius:.5rem;transition:background-color .2s}
+        .mobile-nav-link:hover{background-color:var(--bg-light)}body.dark-mode .mobile-nav-link{color:white}
+        body.dark-mode .mobile-nav-link:hover{background-color:var(--card-dark)}
+        .mobile-menu-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,.5);z-index:999;display:none}
+        .mobile-menu-overlay.active{display:block}
+        
+        main{min-height:calc(100vh - 200px);padding:2rem 0}
+        
+        .footer{margin-top:5rem;padding:3rem 1rem;border-top:1px solid;border-color:var(--border-light);background-color:#f9fafb}
+        body.dark-mode .footer{background-color:#0a1e2c;border-color:var(--border-dark);color:#9ca3af}
+        .footer-content{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:2.5rem}
+        @media(min-width:768px){.footer-content{grid-template-columns:repeat(3,1fr)}}
+        .footer-logo{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+        .footer-section h4{font-size:1.125rem;font-weight:700;margin-bottom:1rem;color:var(--primary-color)}
+        body.dark-mode .footer-section h4{color:white}
+        .footer-links{list-style:none}
+        .footer-links li{margin-bottom:.5rem;cursor:pointer;font-size:.875rem;padding:.25rem 0}
+        .footer-links li:hover{color:var(--accent-color)}
+        .social-icons{display:flex;gap:1rem;margin-top:1rem}
+        .social-icon{width:2.5rem;height:2.5rem;border-radius:50%;background-color:var(--accent-color);color:white;
+            display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:transform .2s;cursor:pointer}
+        .social-icon:hover{transform:translateY(-3px)}
+        .contact-info{display:flex;flex-direction:column;gap:.75rem;margin-top:1rem}
+        .contact-item{display:flex;align-items:center;gap:.75rem;font-size:.875rem}
+        .footer-bottom{max-width:1280px;margin:3rem auto 0;padding-top:2rem;border-top:1px solid #374151;text-align:center;font-size:.75rem}
+        
+        .search-container{margin-bottom:2rem}
+        .relative{position:relative}
+        .absolute{position:absolute;top:50%;transform:translateY(-50%)}
+        
+        .banner{position:relative;width:100%;height:12rem;border-radius:1.5rem;overflow:hidden;margin-bottom:3rem;box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}
+        @media(min-width:768px){.banner{height:20rem}}
+        .banner-img{width:100%;height:100%;object-fit:cover}
+        .banner-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.8),transparent);
+            display:flex;flex-direction:column;justify-content:center;padding:2rem}
+        @media(min-width:768px){.banner-overlay{padding:4rem}}
+        .promo-badge{background-color:var(--accent-color);color:white;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:9999px;width:fit-content;margin-bottom:1rem}
+        .banner-title{font-size:1.875rem;font-weight:900;color:white;margin-bottom:.5rem}
+        @media(min-width:768px){.banner-title{font-size:3rem}}
+        .banner-subtitle{color:#d1d5db;max-width:28rem}
+        .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}
+        .section-title{font-size:1.5rem;font-weight:700;display:flex;align-items:center;gap:.75rem;color:var(--primary-color)}
+        body.dark-mode .section-title{color:white}
+        .title-bar{width:.25rem;height:2rem;background-color:var(--accent-color);border-radius:9999px}
+        
+        .games-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+        @media(min-width:640px){.games-grid{grid-template-columns:repeat(3,1fr)}}
+        @media(min-width:768px){.games-grid{grid-template-columns:repeat(4,1fr);gap:1.5rem}}
+        @media(min-width:1024px){.games-grid{grid-template-columns:repeat(5,1fr)}}
+        @media(max-width:480px){
+            .games-grid{grid-template-columns:repeat(2,1fr);gap:.75rem}
+            .banner-title{font-size:1.5rem}
+            .banner-overlay{padding:1rem}
+            .denominations-grid{grid-template-columns:1fr}
+            .modal{padding:1rem;margin:.5rem}
+        }
+        
+        .game-card{position:relative;border-radius:1rem;overflow:hidden;cursor:pointer;transition:all .3s;
+            background-color:var(--card-light);box-shadow:0 1px 2px 0 rgba(0,0,0,.05);border:1px solid var(--border-light)}
+        body.dark-mode .game-card{background-color:var(--card-dark);border:none}
+        .game-card:hover{transform:translateY(-.5rem);box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}
+        body.dark-mode .game-card:hover{background-color:#1a3d58}
+        .game-img-container{aspect-ratio:1/1;overflow:hidden;background:linear-gradient(45deg,#1e3a8a,#3b82f6);display:flex;align-items:center;justify-content:center}
+        .game-img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+        .game-card:hover .game-img{transform:scale(1.1)}
+        .game-info{padding:1rem}
+        .game-category{font-size:.75rem;color:var(--accent-color);font-weight:700;margin-bottom:.25rem}
+        .game-name{font-weight:700;color:var(--text-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        body.dark-mode .game-name{color:white}
+        .game-arrow{position:absolute;top:.5rem;right:.5rem;opacity:0;transition:opacity .3s}
+        .game-card:hover .game-arrow{opacity:1}
+        .arrow-icon{background-color:var(--accent-color);padding:.375rem;border-radius:.5rem;box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}
+        
+        .show-more-container{text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border-light)}
+        body.dark-mode .show-more-container{border-top-color:var(--border-dark)}
+        .show-more-btn{display:inline-flex;align-items:center;gap:.5rem;background-color:var(--accent-color);color:white;padding:.75rem 1.5rem;border-radius:.75rem;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+        .show-more-btn:hover{background-color:#2563eb;transform:translateY(-2px)}
+        .show-more-btn .fa-chevron-down{transition:transform .3s}
+        .show-more-btn.expanded .fa-chevron-down{transform:rotate(180deg)}
+        
+        .detail-layout{display:grid;grid-template-columns:1fr;gap:2rem}
+        @media(min-width:1024px){.detail-layout{grid-template-columns:1fr 2fr}}
+        .game-info-card{position:sticky;top:6rem;padding:1.5rem;border-radius:1.5rem;background-color:var(--card-light);
+            box-shadow:0 10px 15px -3px rgba(0,0,0,.1);border:1px solid var(--border-light)}
+        body.dark-mode .game-info-card{background-color:var(--card-dark);border:none}
+        .detail-game-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:1rem;margin-bottom:1.5rem;box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}
+        .detail-game-name{font-size:1.5rem;font-weight:900;margin-bottom:.5rem;color:var(--primary-color)}
+        body.dark-mode .detail-game-name{color:white}
+        .detail-game-desc{font-size:.875rem;margin-bottom:1.5rem;color:#6b7280}
+        body.dark-mode .detail-game-desc{color:#9ca3af}
+        .feature-list{display:flex;flex-direction:column;gap:1rem}
+        .feature-item{display:flex;align-items:center;gap:.75rem;font-size:.875rem}
+        .feature-icon{color:var(--accent-color)}
+        .step-card{padding:1.5rem;border-radius:1.5rem;margin-bottom:2rem;background-color:var(--card-light);
+            box-shadow:0 10px 15px -3px rgba(0,0,0,.1);border:1px solid var(--border-light)}
+        body.dark-mode .step-card{background-color:var(--card-dark);border:none}
+        .step-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+        .step-number{width:2rem;height:2rem;border-radius:9999px;background-color:var(--accent-color);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+        .step-title{font-size:1.25rem;font-weight:700;color:var(--primary-color)}body.dark-mode .step-title{color:white}
+        .input-group{display:grid;grid-template-columns:1fr;gap:1rem}@media(min-width:768px){.input-group{grid-template-columns:repeat(2,1fr)}}
+        .input-label{display:block;font-size:.75rem;font-weight:700;color:#9ca3af;text-transform:uppercase;margin-bottom:.5rem}
+        .form-input{width:100%;padding:.75rem;border-radius:1rem;border:1px solid var(--border-light);outline:none;
+            background-color:#f9fafb;transition:all .2s;font-size:.875rem}
+        body.dark-mode .form-input{background-color:var(--primary-color);border-color:var(--border-dark);color:white}
+        .form-input:focus{border-color:var(--accent-color);box-shadow:0 0 0 2px rgba(59,130,246,.2)}
+        .info-text{margin-top:.75rem;font-size:.625rem;color:var(--accent-color);font-style:italic}
+        
+        .denominations-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+        @media(min-width:768px){.denominations-grid{grid-template-columns:repeat(3,1fr)}}
+        .denomination-card{padding:1rem;border-radius:1rem;border:2px solid;cursor:pointer;transition:all .2s;
+            position:relative;overflow:hidden;background-color:#f9fafb;border-color:var(--border-light)}
+        body.dark-mode .denomination-card{background-color:var(--primary-color);border-color:var(--border-dark)}
+        .denomination-card:hover{border-color:#93c5fd}
+        .denomination-card.selected{border-color:var(--accent-color);background-color:rgba(59,130,246,.1);box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}
+        .denomination-amount{font-weight:700;color:var(--text-dark);margin-bottom:.25rem;font-size:.875rem}
+        body.dark-mode .denomination-amount{color:white}
+        .denomination-price{font-size:.75rem;color:var(--accent-color);font-weight:700}
+        .selected-badge{position:absolute;top:0;right:0;padding:.25rem;background-color:var(--accent-color);border-bottom-left-radius:.5rem}
+        .selected-badge i{font-size:.625rem}
+        
+        .payment-category{margin-bottom:1.5rem}
+        .payment-category:last-child{margin-bottom:0}
+        .category-title{font-size:.875rem;font-weight:700;color:var(--accent-color);text-transform:uppercase;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+        .payment-methods-list{display:flex;flex-direction:column;gap:.75rem}
+        .payment-method{display:flex;align-items:center;justify-content:space-between;padding:1rem;border-radius:1rem;border:2px solid;cursor:pointer;transition:all .2s;background-color:#f9fafb;border-color:var(--border-light)}
+        body.dark-mode .payment-method{background-color:var(--primary-color);border-color:var(--border-dark)}
+        .payment-method.selected{border-color:var(--accent-color);background-color:rgba(59,130,246,.1)}
+        .payment-left{display:flex;align-items:center;gap:1rem}
+        .payment-icon-container{padding:.5rem;border-radius:.75rem;background-color:white;color:var(--accent-color);
+            box-shadow:0 1px 2px 0 rgba(0,0,0,.05);width:2.5rem;height:2.5rem;display:flex;align-items:center;justify-content:center}
+        body.dark-mode .payment-icon-container{background-color:#374151}
+        .payment-name{font-weight:700;font-size:.875rem;color:var(--text-dark)}body.dark-mode .payment-name{color:white}
+        .payment-type{font-size:.625rem;color:#6b7280;text-transform:uppercase;font-weight:700}
+        .payment-price{font-weight:700;font-size:.875rem;color:var(--primary-color)}body.dark-mode .payment-price{color:white}
+        
+        .transaction-detail{padding:1.5rem;border-radius:1rem;margin-top:1.5rem;background-color:rgba(59,130,246,.05);border:1px solid rgba(59,130,246,.2)}
+        .transaction-detail.hidden{display:none}
+        .transaction-title{font-size:1rem;font-weight:700;color:var(--accent-color);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+        .transaction-info{display:grid;grid-template-columns:1fr;gap:.75rem}@media(min-width:640px){.transaction-info{grid-template-columns:repeat(2,1fr)}}
+        .transaction-row{display:flex;justify-content:space-between;padding-bottom:.5rem;border-bottom:1px dashed rgba(59,130,246,.3)}
+        .transaction-label{font-size:.75rem;color:#6b7280}body.dark-mode .transaction-label{color:#9ca3af}
+        .transaction-value{font-weight:700;font-size:.875rem}
+        .transaction-value.blue{color:var(--accent-color)}.transaction-value.green{color:#10b981}.transaction-value.yellow{color:#f59e0b}
+        
+        .account-detected{padding:.75rem;border-radius:.75rem;background-color:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);margin-bottom:1rem;animation:pulse .5s ease-in-out}
+        .account-detected.hidden{display:none}
+        .detected-text{display:flex;align-items:center;gap:.5rem;font-size:.875rem;color:#10b981}
+        .detected-username{font-weight:700;color:#10b981}
+        
+        .buy-btn{width:100%;padding:1rem;border-radius:1rem;font-size:1.125rem;font-weight:900;letter-spacing:.1em;transition:all .3s;
+            transform:scale(1);border:none;cursor:pointer;background-color:var(--accent-color);color:white;box-shadow:0 20px 25px -5px rgba(59,130,246,.3);margin-top:1.5rem}
+        .buy-btn:hover{background-color:#2563eb}.buy-btn:active{transform:scale(.95)}
+        .buy-btn.loading{background-color:#6b7280;cursor:not-allowed}.buy-btn:disabled{background-color:#9ca3af;cursor:not-allowed;opacity:.6}
+        .spinner{width:1.25rem;height:1.25rem;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:9999px;animation:spin 1s linear infinite}
+        
+        .payment-page{max-width:48rem;margin:0 auto;padding:2rem 1rem}
+        .payment-card{border-radius:1.5rem;overflow:hidden;background-color:var(--card-light);box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}
+        body.dark-mode .payment-card{background-color:var(--card-dark)}
+        .payment-header{background-color:var(--danger-color);color:white;padding:2rem;text-align:center}
+        .payment-status{font-size:1.5rem;font-weight:900;margin-bottom:.5rem}.payment-warning{font-size:.875rem;opacity:.9}
+        .payment-timer{background-color:rgba(0,0,0,.2);padding:1.5rem;margin-top:1.5rem;border-radius:1rem}
+        .timer-title{font-size:.875rem;margin-bottom:1rem;opacity:.9}
+        .timer-display{display:flex;justify-content:center;gap:1.5rem;font-family:'Courier New',monospace}
+        .timer-unit{display:flex;flex-direction:column;align-items:center}
+        .timer-value{font-size:2rem;font-weight:900;background-color:rgba(0,0,0,.3);padding:.5rem 1rem;border-radius:.5rem;min-width:4rem;text-align:center}
+        .timer-label{font-size:.75rem;margin-top:.25rem;opacity:.8}
+        .payment-content{padding:2rem}
+        .payment-info{display:grid;grid-template-columns:1fr;gap:1.5rem;margin-bottom:2rem}
+        @media(min-width:768px){.payment-info{grid-template-columns:repeat(2,1fr)}}
+        .info-group{background-color:#f9fafb;padding:1rem;border-radius:.75rem}body.dark-mode .info-group{background-color:#1e3a58}
+        .info-label{font-size:.75rem;color:#6b7280;text-transform:uppercase;font-weight:700;margin-bottom:.25rem}body.dark-mode .info-label{color:#9ca3af}
+        .info-value{font-weight:700;font-size:1rem}.info-value.success{color:#10b981}.info-value.danger{color:var(--danger-color)}
+        
+        .game-section{margin-bottom:2rem}
+        .game-title{font-size:1.25rem;font-weight:900;margin-bottom:1rem;color:var(--primary-color)}body.dark-mode .game-title{color:white}
+        .detail-section{background-color:#f9fafb;padding:1.5rem;border-radius:1rem;margin-bottom:2rem}body.dark-mode .detail-section{background-color:#1e3a58}
+        .detail-title{font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--primary-color)}body.dark-mode .detail-title{color:white}
+        .detail-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px dashed #d1d5db}body.dark-mode .detail-row{border-bottom-color:#374151}
+        .detail-row:last-child{border-bottom:none}.detail-label{color:#6b7280}body.dark-mode .detail-label{color:#9ca3af}
+        .detail-value{font-weight:700}
+        .total-section{background-color:#fef3c7;padding:1.5rem;border-radius:1rem;text-align:center}body.dark-mode .total-section{background-color:#78350f}
+        .total-label{font-size:.875rem;color:#92400e;margin-bottom:.5rem}body.dark-mode .total-label{color:#fbbf24}
+        .total-amount{font-size:2rem;font-weight:900;color:#92400e}body.dark-mode .total-amount{color:#fbbf24}
+        
+        .payment-instruction{background-color:#dbeafe;padding:1.5rem;border-radius:1rem;margin-top:2rem}body.dark-mode .payment-instruction{background-color:#1e3a58}
+        .instruction-title{font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--accent-color)}
+        .instruction-steps{list-style:none}.instruction-steps li{margin-bottom:.75rem;display:flex;align-items:flex-start;gap:.5rem}
+        .step-number{background-color:var(--accent-color);color:white;width:1.5rem;height:1.5rem;border-radius:9999px;
+            display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+        .download-qr{text-align:center;margin-top:2rem}
+        .download-btn{display:inline-flex;align-items:center;gap:.5rem;background-color:var(--accent-color);color:white;padding:.75rem 1.5rem;border-radius:.75rem;font-weight:700;text-decoration:none;border:none;cursor:pointer}
+        .download-btn:hover{background-color:#2563eb}
+        
+        .modal-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background-color:rgba(0,0,0,.8);backdrop-filter:blur(4px)}
+        .modal{width:100%;max-width:28rem;padding:2rem;border-radius:1.5rem;position:relative;background-color:var(--card-light);animation:modalSlideIn .3s ease-out}
+        body.dark-mode .modal{background-color:var(--primary-color);color:white}
+        .modal-close{position:absolute;top:1rem;right:1rem;padding:.5rem;border-radius:9999px;cursor:pointer;border:none;background:none;color:inherit}
+        .modal-close:hover{background-color:rgba(55,65,81,.2)}
+        .modal-header{text-align:center;margin-bottom:2rem}
+        .modal-icon{background-color:#dbeafe;color:var(--accent-color);width:4rem;height:4rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+        body.dark-mode .modal-icon{background-color:#1e3a58}
+        .modal-title{font-size:1.5rem;font-weight:900;margin-bottom:.5rem}.modal-subtitle{font-size:.875rem;color:#9ca3af}
+        .modal-content{display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem}
+        .modal-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid rgba(55,65,81,.3)}
+        .modal-label{color:#9ca3af}.modal-value{font-weight:700}
+        .modal-value.blue{color:var(--accent-color)}.modal-value.green{color:#10b981;text-transform:uppercase}
+        .modal-value.yellow{color:#f59e0b;font-size:1.25rem;font-weight:900}
+        .modal-actions{display:flex;gap:1rem}
+        .modal-btn{flex:1;padding:.75rem;border-radius:.75rem;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+        .modal-btn.secondary{background-color:#f3f4f6;color:#4b5563}body.dark-mode .modal-btn.secondary{background-color:#374151;color:#d1d5db}
+        .modal-btn.primary{background-color:var(--accent-color);color:white;box-shadow:0 10px 15px -3px rgba(59,130,246,.2)}
+        
+        .track-container{max-width:32rem;margin:0 auto;padding:5rem 1rem;text-align:center}
+        .track-card{padding:2rem;border-radius:1.5rem;background-color:var(--card-light);box-shadow:0 20px 25px -5px rgba(0,0,0,.1);animation:modalSlideIn .3s ease-out}
+        body.dark-mode .track-card{background-color:var(--card-dark)}
+        .track-title{font-size:1.875rem;font-weight:900;margin-bottom:1rem;color:var(--primary-color)}body.dark-mode .track-title{color:white}
+        .track-subtitle{color:#9ca3af;margin-bottom:2rem;font-size:.875rem}
+        .track-input{width:100%;padding:1rem;border-radius:1rem;border:1px solid;outline:none;text-align:center;font-weight:700;
+            letter-spacing:.1em;margin-bottom:1rem;background-color:#f9fafb;border-color:var(--border-light);color:var(--text-dark);font-size:.875rem}
+        body.dark-mode .track-input{background-color:var(--primary-color);border-color:var(--border-dark);color:white}
+        .track-input:focus{border-color:var(--accent-color);box-shadow:0 0 0 2px rgba(59,130,246,.2)}
+        .track-btn{width:100%;padding:1rem;background-color:var(--accent-color);color:white;border-radius:1rem;font-weight:900;border:none;
+            cursor:pointer;box-shadow:0 20px 25px -5px rgba(0,0,0,.1);transition:background-color .2s;transform:scale(1);font-size:1rem}
+        .track-btn:hover{background-color:#2563eb}.track-btn:active{transform:scale(.95)}
+        .track-info{padding:1.5rem;border-radius:1rem;border:1px solid;display:flex;align-items:flex-start;gap:1rem;text-align:left;border-color:rgba(59,130,246,.5);background-color:rgba(59,130,246,.1);margin-top:1.5rem}
+        .track-info-icon{color:var(--accent-color);flex-shrink:0}.track-info-text{font-size:.75rem;line-height:1.5;color:var(--accent-color)}
+        
+        .login-input{width:100%;padding:.75rem;border-radius:1rem;border:1px solid var(--border-light);outline:none;margin-bottom:1rem;background-color:#f9fafb;font-size:.875rem}
+        body.dark-mode .login-input{background-color:var(--primary-color);border-color:var(--border-dark);color:white}
+        .login-btn-modal{width:100%;padding:.75rem;background-color:var(--accent-color);color:white;border-radius:1rem;font-weight:700;border:none;cursor:pointer;margin-bottom:1rem}
+        .register-link{text-align:center;font-size:.75rem;color:#9ca3af}.register-link span{color:var(--accent-color);font-weight:700;cursor:pointer}
+        
+        .otp-input-container{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-bottom:1rem}
+        .otp-input{width:100%;padding:.75rem;border-radius:.5rem;border:1px solid var(--border-light);outline:none;text-align:center;font-weight:700;font-size:1.25rem;background-color:#f9fafb}
+        body.dark-mode .otp-input{background-color:var(--primary-color);border-color:var(--border-dark);color:white}
+        .otp-input:focus{border-color:var(--accent-color);box-shadow:0 0 0 2px rgba(59,130,246,.2)}
+        .otp-timer{text-align:center;font-size:.875rem;color:#9ca3af;margin-bottom:1rem}.otp-timer span{color:var(--accent-color);font-weight:700}
+        .resend-otp{text-align:center;font-size:.75rem;color:#9ca3af;margin-bottom:1rem}.resend-otp span{color:var(--accent-color);font-weight:700;cursor:pointer}
+        
+        @keyframes spin{to{transform:rotate(360deg)}}
+        @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+        @keyframes modalSlideIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+        .pulse-animation{animation:pulse .5s ease-in-out}.shake-animation{animation:shake .5s ease-in-out}
+        .hidden{display:none!important}.flex{display:flex}.items-center{align-items:center}
+        .justify-center{justify-content:center}.gap-2{gap:.5rem}.text-center{text-align:center}
+        .text-right{text-align:right}.mb-4{margin-bottom:1rem}.mb-8{margin-bottom:2rem}
+        .mt-8{margin-top:2rem}.cursor-pointer{cursor:pointer}.transition-all{transition:all .3s}
+        .shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}.space-y-8>*+*{margin-top:2rem}
+        .left-4{left:1rem}.pl-12{padding-left:3rem}.pr-4{padding-right:1rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}
+        .rounded-xl{border-radius:.75rem}.bg-gray-100{background-color:#f3f4f6}.dark\\:bg-gray-800{background-color:#1f2937}
+        .border-gray-300{border-color:#d1d5db}.dark\\:border-gray-700{border-color:#374151}
+        .focus\\:outline-none:focus{outline:none}.focus\\:ring-2:focus{box-shadow:0 0 0 2px}
+        .focus\\:ring-blue-500:focus{box-shadow:#3b82f6}.text-gray-400{color:#9ca3af}
+        .text-white{color:white}.text-blue-500{color:#3b82f6}.w-full{width:100%}
+        
+        .notification{position:fixed;top:1rem;right:1rem;padding:1rem 1.5rem;border-radius:.75rem;background-color:white;
+            box-shadow:0 10px 15px -3px rgba(0,0,0,.1);z-index:999;display:flex;align-items:center;gap:.75rem;animation:modalSlideIn .3s ease-out;max-width:24rem}
+        body.dark-mode .notification{background-color:#1f2937}
+        .notification.success{border-left:4px solid #10b981}.notification.error{border-left:4px solid #ef4444}
+        .notification.warning{border-left:4px solid #f59e0b}.notification.info{border-left:4px solid #3b82f6}
+        .notification-icon{font-size:1.25rem}.notification.success .notification-icon{color:#10b981}
+        .notification.error .notification-icon{color:#ef4444}.notification.warning .notification-icon{color:#f59e0b}
+        .notification.info .notification-icon{color:#3b82f6}
+        .notification-close{margin-left:auto;background:none;border:none;color:#9ca3af;cursor:pointer}
+        
+        @media(min-width:768px){.nav-links-desktop{display:none}}
+        
+        #payment-complete-page{display:none}
+        .complete-container{max-width:48rem;margin:0 auto;padding:2rem 1rem}
+        .complete-card{border-radius:1.5rem;overflow:hidden;background-color:var(--card-light);box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}
+        body.dark-mode .complete-card{background-color:var(--card-dark)}
+        .complete-header{background-color:var(--success-color);color:white;padding:2rem;text-align:center}
+        .complete-status{font-size:1.5rem;font-weight:900;margin-bottom:.5rem}.complete-message{font-size:.875rem;opacity:.9}
+        .complete-icon{font-size:3rem;margin-bottom:1rem}.complete-content{padding:2rem}
+        .complete-detail{background-color:rgba(16,185,129,.1);padding:1.5rem;border-radius:1rem;margin-bottom:2rem;border:1px solid rgba(16,185,129,.3)}
+        body.dark-mode .complete-detail{background-color:rgba(16,185,129,.15)}
+        .complete-detail-title{font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--success-color);display:flex;align-items:center;gap:.5rem}
+        .complete-detail-grid{display:grid;grid-template-columns:1fr;gap:1rem}@media(min-width:768px){.complete-detail-grid{grid-template-columns:repeat(2,1fr)}}
+        .complete-detail-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px dashed rgba(16,185,129,.3)}
+        .complete-detail-row:last-child{border-bottom:none}
+        .complete-detail-label{color:#6b7280;font-size:.875rem}body.dark-mode .complete-detail-label{color:#9ca3af}
+        .complete-detail-value{font-weight:700;font-size:.875rem}
+        .diamond-section{text-align:center;padding:2rem;background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%);border-radius:1rem;margin-bottom:2rem;border:2px dashed #3b82f6}
+        body.dark-mode .diamond-section{background:linear-gradient(135deg,#0f283a 0%,#123249 100%);border-color:#3b82f6}
+        .diamond-icon{font-size:4rem;color:#3b82f6;margin-bottom:1rem;animation:pulse 2s infinite}
+        .diamond-title{font-size:1.5rem;font-weight:900;color:var(--primary-color);margin-bottom:.5rem}body.dark-mode .diamond-title{color:white}
+        .diamond-amount{font-size:2.5rem;font-weight:900;color:#3b82f6;margin-bottom:.5rem}
+        .diamond-game{font-size:1rem;color:#6b7280}body.dark-mode .diamond-game{color:#9ca3af}
+        .complete-actions{display:flex;flex-direction:column;gap:1rem;margin-top:2rem}@media(min-width:768px){.complete-actions{flex-direction:row}}
+        .complete-btn{flex:1;padding:1rem;border-radius:1rem;font-weight:700;border:none;cursor:pointer;transition:all .2s;
+            display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1rem}
+        .complete-btn.primary{background-color:var(--accent-color);color:white;box-shadow:0 10px 15px -3px rgba(59,130,246,.2)}
+        .complete-btn.primary:hover{background-color:#2563eb}
+        .complete-btn.secondary{background-color:#f3f4f6;color:#4b5563}body.dark-mode .complete-btn.secondary{background-color:#374151;color:#d1d5db}
+        .complete-btn.secondary:hover{background-color:#e5e7eb}body.dark-mode .complete-btn.secondary:hover{background-color:#4b5563}
+        
+        .payment-complete-btn{position:fixed;bottom:2rem;right:2rem;background-color:var(--success-color);color:white;padding:.75rem 1.5rem;
+            border-radius:2rem;font-weight:700;display:flex;align-items:center;gap:.5rem;cursor:pointer;border:none;box-shadow:0 10px 25px rgba(16,185,129,.3);z-index:100;transition:all .3s;animation:pulse 2s infinite}
+        .payment-complete-btn:hover{background-color:#0da271;transform:translateY(-3px);box-shadow:0 15px 30px rgba(16,185,129,.4)}
+        @media(max-width:768px){.payment-complete-btn{bottom:1.5rem;right:1rem;padding:.6rem 1.2rem;font-size:.9rem}}
+    </style>
+</head>
+<body class="dark-mode">
+    <div id="loading-overlay" class="hidden"><div class="loading-spinner"><i class="fas fa-spinner"></i><p>Memuat...</p></div></div>
+    <div id="notification-container"></div>
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+    <div class="mobile-menu" id="mobile-menu"><div class="mobile-menu-header"><h3>Menu</h3><button class="mobile-menu-close" id="mobile-menu-close"><i class="fas fa-times"></i></button></div><div class="mobile-nav-links"><div class="mobile-nav-link" id="mobile-nav-home"><i class="fas fa-home"></i><span>Beranda</span></div><div class="mobile-nav-link" id="mobile-nav-track"><i class="fas fa-search"></i><span>Lacak Pesanan</span></div><div class="mobile-nav-link" id="mobile-nav-login"><i class="fas fa-user"></i><span>Login</span></div></div></div>
+    
+    <nav class="navbar"><div class="navbar-content"><div class="logo-container"><button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button><div class="logo" id="logo"><span class="logo-text">EZFFSHOP</span></div></div><div class="nav-links nav-links-desktop"><div class="nav-link" id="nav-home"><i class="fas fa-home"></i><span>Beranda</span></div><div class="nav-link" id="nav-track"><i class="fas fa-search"></i><span>Lacak Pesanan</span></div></div><div class="nav-actions"><button class="theme-toggle" id="theme-toggle"><i class="fas fa-sun"></i></button><button class="login-btn" id="login-btn"><i class="fas fa-user"></i><span>Login</span></button></div></div></nav>
+    
+    <main>
+        <div id="home-page"><div class="container"><div class="banner"><img src="https://i.pinimg.com/1200x/4e/db/83/4edb83ff4ca4c532881c76c0ef162be3.jpg" alt="Banner Promo" class="banner-img"><div class="banner-overlay"><span class="promo-badge">PROMO AKHIR TAHUN</span><h2 class="banner-title">DISKON UP TO 50%</h2><p class="banner-subtitle">Nikmati harga termurah untuk Mobile Legends dan Free Fire hanya di EZFFSHOP!</p></div></div><div class="search-container"><div class="relative"><i class="fas fa-search absolute left-4 text-gray-400"></i><input type="text" id="game-search" placeholder="Cari game..." class="w-full pl-12 pr-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"></div></div><div class="mb-8"><h3 class="section-title"><div class="title-bar"></div>Pilih Game Favoritmu</h3></div><div class="games-grid" id="games-grid"></div></div></div>
+        <div id="detail-page" class="hidden"><div class="container"><div class="detail-layout" id="detail-content"></div></div></div>
+        <div id="payment-page" class="hidden"><div class="payment-page"><div class="payment-card"><div class="payment-header"><h2 class="payment-status">Belum Bayar</h2><p class="payment-warning">Selesaikan Pembayaran Sebelum Waktu Habis</p><div class="payment-timer"><p class="timer-title">Agar Pesanan Kamu Tidak Expired</p><div class="timer-display" id="timer-display"></div></div></div><div class="payment-content"><div class="payment-info" id="payment-info"></div><div class="game-section"><h3 class="game-title" id="payment-game-title">Free Fire</h3><div class="detail-section"><h4 class="detail-title">Detail</h4><div class="detail-row"><span class="detail-label">Item</span><span class="detail-value" id="payment-item">12 Diamonds</span></div><div class="detail-row"><span class="detail-label">ID User</span><span class="detail-value" id="payment-user-id">1860974657</span></div><div class="detail-row"><span class="detail-label">Harga</span><span class="detail-value" id="payment-price">Rp 1.900,-</span></div><div class="detail-row"><span class="detail-label">Fee</span><span class="detail-value"></span> </div></div><div class="total-section"><p class="total-label">Total Pembayaran</p><p class="total-amount" id="payment-total">Rp 2.060,-</p></div></div><div class="payment-instruction"><h4 class="instruction-title">Cara Melakukan Pembayaran Dengan Upload Gambar QRIS DI Semua E-wallet</h4><ol class="instruction-steps"><li><div class="step-number">1</div><span>Buka aplikasi e-wallet favorit Anda (GoPay, OVO, DANA, ShopeePay, dll)</span></li><li><div class="step-number">2</div><span>Pilih menu pembayaran QRIS</span></li><li><div class="step-number">3</div><span>Upload gambar QR code yang ditampilkan atau scan QR code</span></li><li><div class="step-number">4</div><span>Konfirmasi pembayaran dan tunggu proses verifikasi</span></li></ol><p class="mt-8 text-center"><strong>Melalui Semua E-wallet</strong></p></div><div class="download-qr"><button class="download-btn" id="download-qr-btn"><i class="fas fa-download"></i>Unduh kode QR</button></div></div></div></div></div>
+        <div id="payment-complete-page" class="hidden"><div class="complete-container"><div class="complete-card"><div class="complete-header"><div class="complete-icon"><i class="fas fa-check-circle"></i></div><h2 class="complete-status">Pembayaran Berhasil!</h2><p class="complete-message">Diamond telah masuk ke akun game Anda</p></div><div class="complete-content"><div class="complete-detail"><h4 class="complete-detail-title"><i class="fas fa-receipt"></i>Detail Transaksi</h4><div class="complete-detail-grid" id="complete-detail-content"></div></div><div class="diamond-section"><div class="diamond-icon"><i class="fas fa-gem"></i></div><h3 class="diamond-title" id="complete-diamond-amount">12 Diamonds</h3><div class="diamond-amount" id="complete-diamond-success">BERHASIL MASUK!</div><p class="diamond-game" id="complete-game-name">Free Fire</p></div><div class="complete-actions"><button class="complete-btn secondary" id="back-to-home-btn"><i class="fas fa-home"></i>Kembali ke Beranda</button><button class="complete-btn primary" id="buy-again-btn"><i class="fas fa-shopping-cart"></i>Beli Lagi</button></div></div></div></div></div>
+        <div id="track-page" class="hidden"><div class="track-container"><div class="track-card"><h2 class="track-title">Lacak Pesanan</h2><p class="track-subtitle">Gunakan ID Transaksi Anda untuk melihat status pesanan terbaru.</p><div class="mb-8"><input type="text" id="order-id" placeholder="Contoh: INV-20240101-99" class="track-input"><button class="track-btn" id="search-order">CARI PESANAN</button></div><div class="track-info"><i class="fas fa-exclamation-circle track-info-icon"></i><p class="track-info-text">ID Transaksi dikirimkan melalui WhatsApp atau Email saat Anda melakukan pembayaran. Jika mengalami kendala, hubungi CS kami.</p></div></div></div></div>
+    </main>
+    <a href="TES UAS.html">
+    <button class="payment-complete-btn" id="payment-complete-btn" style="display: none;"><i class="fas fa-check-circle"></i>Pembayaran Selesai</button>
+    </a>
+
+    <footer class="footer"><div class="footer-content"><div class="footer-section"><div class="footer-logo"><span class="logo-text">EZFFSHOP</span></div><p class="text-sm leading-relaxed">Top up murah dan terpercaya? Top up di EZFFSHOP aja! Kami menyediakan layanan top up game 24 jam otomatis dengan harga bersaing dan proses instan.</p></div><div class="footer-section"><h4 class="footer-section-title">Ikuti Kami</h4><div class="social-icons"><div class="social-icon" onclick="showNotification('info','Mengarahkan ke Instagram')"><i class="fab fa-instagram"></i></div><div class="social-icon" onclick="showNotification('info','Mengarahkan ke WhatsApp')"><i class="fab fa-whatsapp"></i></div><div class="social-icon" onclick="showNotification('info','Mengarahkan ke Facebook')"><i class="fab fa-facebook-f"></i></div><div class="social-icon" onclick="showNotification('info','Mengarahkan ke Telegram')"><i class="fab fa-telegram"></i></div></div></div><div class="footer-section"><h4 class="footer-section-title">Hubungi Kami</h4><div class="contact-info"><div class="contact-item"><i class="fas fa-phone"></i><span>0823-2267-8328</span></div><div class="contact-item"><i class="fas fa-envelope"></i><span>csezffshop@gmail.com</span></div><div class="contact-item"><i class="fas fa-clock"></i><span>24 Jam / 7 Hari</span></div></div></div></div><div class="footer-bottom">&copy; 2024 EZFFSHOP - PT EZ Solusi Digital. All Rights Reserved.</div></footer>
+    
+    <div id="login-modal" class="modal-overlay hidden"><div class="modal"><button class="modal-close" id="modal-close"><i class="fas fa-times"></i></button><div class="modal-header"><div class="modal-icon"><i class="fas fa-user"></i></div><h3 class="modal-title">Selamat Datang</h3><p class="modal-subtitle">Masuk untuk riwayat transaksi lebih mudah</p></div><div><input type="text" placeholder="Username / Email" class="login-input" id="login-email"><input type="password" placeholder="Password" class="login-input" id="login-password"><button class="login-btn-modal" id="login-modal-btn">Login Sekarang</button><div class="register-link"><span>Belum punya akun? <span id="register-link">Daftar</span></span></div></div></div></div>
+    <div id="register-modal" class="modal-overlay hidden"><div class="modal"><button class="modal-close" id="register-modal-close"><i class="fas fa-times"></i></button><div class="modal-header"><div class="modal-icon"><i class="fas fa-user-plus"></i></div><h3 class="modal-title">Buat Akun Baru</h3><p class="modal-subtitle">Daftar untuk pengalaman belanja yang lebih baik</p></div><div id="register-form"><input type="text" placeholder="Username" class="login-input" id="register-username"><input type="tel" placeholder="Nomor WhatsApp" class="login-input" id="register-phone"><input type="password" placeholder="Password" class="login-input" id="register-password"><input type="password" placeholder="Konfirmasi Password" class="login-input" id="register-confirm-password"><button class="login-btn-modal" id="register-submit-btn">Daftar Sekarang</button><div class="register-link"><span>Sudah punya akun? <span id="login-from-register-link">Login</span></span></div></div><div id="otp-verification" class="hidden"><div class="otp-timer">Kode OTP akan dikirim ke WhatsApp Anda. Berlaku selama <span id="otp-timer">60</span> detik</div><div class="otp-input-container"><input type="text" maxlength="1" class="otp-input" id="otp-1" autocomplete="off"><input type="text" maxlength="1" class="otp-input" id="otp-2" autocomplete="off"><input type="text" maxlength="1" class="otp-input" id="otp-3" autocomplete="off"><input type="text" maxlength="1" class="otp-input" id="otp-4" autocomplete="off"><input type="text" maxlength="1" class="otp-input" id="otp-5" autocomplete="off"><input type="text" maxlength="1" class="otp-input" id="otp-6" autocomplete="off"></div><div class="resend-otp" id="resend-otp-container"><span id="resend-otp">Kirim ulang kode OTP</span></div><button class="login-btn-modal" id="verify-otp-btn">Verifikasi OTP</button><div class="register-link"><span>Belum menerima kode? <span id="change-phone-link">Ubah nomor</span></span></div></div></div></div>
+    <div id="confirm-modal" class="modal-overlay hidden"><div class="modal"><div class="modal-header"><div class="modal-icon"><i class="fas fa-receipt"></i></div><h3 class="modal-title">Detail Konfirmasi</h3><p class="modal-subtitle">Pastikan data akun sudah benar</p></div><div class="modal-content" id="confirm-content"></div><div class="modal-actions"><button class="modal-btn secondary" id="cancel-btn">Batal</button><button class="modal-btn primary" id="pay-btn">Bayar Sekarang</button></div></div></div>
+    
+    <script>
+        const games=[
+            {id:1,name:'Mobile Legends',img:'https://i.pinimg.com/736x/ef/2d/63/ef2d63cf7d7d3ff0a1cf3e1e620d4d7e.jpg',category:'Mobile',placeholderColor:'#123456',slug:'mobile-legends'},
+            {id:2,name:'Free Fire',img:'https://i.pinimg.com/1200x/5b/b3/ca/5bb3caa896c55e5c36abc6979bcbd374.jpg',category:'Mobile',placeholderColor:'#FF6B35',slug:'free-fire'},
+            {id:3,name:'PUBG Mobile',img:'https://i.pinimg.com/1200x/cc/27/2e/cc272e5581bbd170b5cf1b62f92ab5df.jpg',category:'Mobile',placeholderColor:'#FFD166',slug:'pubg-mobile'},
+            {id:4,name:'Genshin Impact',img:'https://i.pinimg.com/736x/5e/b3/f0/5eb3f05de9e28a64e1c38f480c9964c5.jpg',category:'PC/Mobile',placeholderColor:'#06D6A0',slug:'genshin-impact'},
+            {id:5,name:'Valorant',img:'https://i.pinimg.com/1200x/29/bc/1b/29bc1b0a474dc82a57685d02a56c9bdb.jpg',category:'PC',placeholderColor:'#EF476F',slug:'valorant'},
+            {id:6,name:'Honor of Kings',img:'https://i.pinimg.com/736x/13/4f/33/134f33dc18ea6527fc4ee7c3cd86aa4e.jpg',category:'Mobile',placeholderColor:'#118AB2',slug:'honor-of-kings'},
+            {id:7,name:'Call of Duty M',img:'https://i.pinimg.com/736x/ad/18/a5/ad18a5f36cf71b43de943f35ceccd639.jpg',category:'Mobile',placeholderColor:'#073B4C',slug:'call-of-duty-m'},
+            {id:8,name:'Point Blank',img:'https://i.pinimg.com/736x/08/78/b7/0878b7002d5512a88f4a7dffcbaafba5.jpg',category:'PC',placeholderColor:'#7209B7',slug:'point-blank'},
+            {id:9,name:'Clash of Clans',img:'https://i.pinimg.com/736x/fc/f8/ca/fcf8ca1d41b673b9d634d83236182195.jpg',category:'Mobile',placeholderColor:'#F72585',slug:'clash-of-clans'},
+            {id:10,name:'Roblox',img:'https://i.pinimg.com/736x/0e/be/63/0ebe63a7b480ea035e83ca3e5e419ad5.jpg',category:'All',placeholderColor:'#4CC9F0',slug:'roblox'},
+            {id:11,name:'League of Legends',img:'https://i.pinimg.com/1200x/b3/16/11/b31611bb8c325914b2f5bfd908c10135.jpg',category:'PC',placeholderColor:'#0A2472',slug:'league-of-legends'},
+            {id:12,name:'Wild Rift',img:'https://i.pinimg.com/1200x/c1/0f/8e/c10f8e5f43ac7cd0059a0aa33c54d47a.jpg',category:'Mobile',placeholderColor:'#06BCC1',slug:'wild-rift'},
+            {id:13,name:'Apex Legends M',img:'https://i.pinimg.com/1200x/66/68/37/6668371924e6e3128915a98bbdc69974.jpg',category:'Mobile',placeholderColor:'#FF6B6B',slug:'apex-legends-m'},
+            {id:14,name:'Honkai: Star Rail',img:'https://i.pinimg.com/736x/dd/ff/54/ddff54a56924a572534b65325522e80b.jpg',category:'PC/Mobile',placeholderColor:'#8338EC',slug:'honkai-star-rail'},
+            {id:15,name:'Pokemon GO',img:'https://i.pinimg.com/1200x/78/15/07/781507616b3d4a7f6b576ca95c62be78.jpg',category:'Mobile',placeholderColor:'#FF006E',slug:'pokemon-go'},
+            {id:16,name:'FIFA Mobile',img:'https://i.pinimg.com/736x/9e/e8/4a/9ee84ac645044402290fdb4945de89bd.jpg',category:'Mobile',placeholderColor:'#06D6A0',slug:'fifa-mobile'},
+            {id:17,name:'Minecraft',img:'https://i.pinimg.com/736x/5f/f0/e9/5ff0e997a4a8ba449056ed679660f4cc.jpg',category:'All',placeholderColor:'#3A86FF',slug:'minecraft'}
+        ];
+        const freeFireDenominations=[
+            {id:1,amount:'5 Diamonds',price:'Rp 1.500',numericPrice:1500},{id:2,amount:'12 Diamonds',price:'Rp 3.500',numericPrice:3500},
+            {id:3,amount:'50 Diamonds',price:'Rp 14.500',numericPrice:14500},{id:4,amount:'150 Diamonds',price:'Rp 45.000',numericPrice:45000},
+            {id:5,amount:'355 Diamonds',price:'Rp 100.000',numericPrice:100000},{id:6,amount:'929 Diamonds',price:'Rp 250.000',numericPrice:250000},
+            {id:7,amount:'1888 Diamonds',price:'Rp 500.000',numericPrice:500000},{id:8,amount:'3888 Diamonds',price:'Rp 1.000.000',numericPrice:1000000}
+        ];
+        const mobileLegendsDenominations=[
+            {id:1,amount:'Weekly Diamond Pass',price:'Rp 26.000',numericPrice:26000},{id:2,amount:'5 Diamonds',price:'Rp 1.500',numericPrice:1500},
+            {id:3,amount:'115 Diamonds',price:'Rp 30.000',numericPrice:30000},{id:4,amount:'240 Diamonds',price:'Rp 69.000',numericPrice:69000},
+            {id:5,amount:'510 Diamonds',price:'Rp 140.000',numericPrice:140000},{id:6,amount:'876 Diamonds',price:'Rp 150.000',numericPrice:227000},
+            {id:7,amount:'1412 Diamonds',price:'Rp 360.000',numericPrice:360000},{id:8,amount:'4030 Diamonds',price:'Rp 1.000.000',numericPrice:1000000},
+            {id:9,amount:'11670 Diamonds',price:'Rp 2.800.000',numericPrice:2800000}
+        ];
+        const defaultDenominations=[
+            {id:1,amount:'5 Points',price:'Rp 1.500',numericPrice:1500},{id:2,amount:'12 Points',price:'Rp 3.500',numericPrice:3500},
+            {id:3,amount:'50 Points',price:'Rp 14.500',numericPrice:14500},{id:4,amount:'150 Points',price:'Rp 45.000',numericPrice:45000},
+            {id:5,amount:'355 Points',price:'Rp 100.000',numericPrice:100000},{id:6,amount:'929 Points',price:'Rp 250.000',numericPrice:250000}
+        ];
+        const paymentMethods=[
+            {id:'qris',name:'QRIS',type:'QR',icon:'fas fa-qrcode',category:'qr',fee:0.00},
+            {id:'gopay',name:'GoPay',type:'E-Wallet',icon:'fas fa-wallet',category:'ewallet',fee:0.00},
+            {id:'dana',name:'DANA',type:'E-Wallet',icon:'fas fa-wallet',category:'ewallet',fee:0.00},
+            {id:'ovo',name:'OVO',type:'E-Wallet',icon:'fas fa-wallet',category:'ewallet',fee:0.00},
+            {id:'shopeepay',name:'ShopeePay',type:'E-Wallet',icon:'fas fa-wallet',category:'ewallet',fee:0.00},
+            {id:'linkaja',name:'LinkAja',type:'E-Wallet',icon:'fas fa-wallet',category:'ewallet',fee:0.00},
+            {id:'bca',name:'BCA Virtual Account',type:'Bank',icon:'fas fa-credit-card',category:'debit',fee:2500},
+            {id:'mandiri',name:'Mandiri VA',type:'Bank',icon:'fas fa-credit-card',category:'debit',fee:2500},
+            {id:'bni',name:'BNI Virtual Account',type:'Bank',icon:'fas fa-credit-card',category:'debit',fee:2500},
+            {id:'bri',name:'BRI Virtual Account',type:'Bank',icon:'fas fa-credit-card',category:'debit',fee:2500},
+            {id:'permata',name:'Permata Virtual Account',type:'Bank',icon:'fas fa-credit-card',category:'debit',fee:2500}
+        ];
+        const fakeAccountsDB=[
+            {userId:'867942900',username:'FahreziFarell',server:'12433',game:'Mobile Legends'},
+            {userId:'1850974657',username:'-Fahrezi',server:'1',game:'Free Fire'},
+            {userId:'11223344',username:'TopGamer',server:'9012',game:'PUBG Mobile'},
+            {userId:'55667788',username:'LegendaryPlayer',server:'3456',game:'Mobile Legends'},
+            {userId:'99887766',username:'VictorySeeker',server:'7890',game:'Genshin Impact'}
+        ];
+        const STORAGE_KEYS={THEME:'ezffshop_theme',ORDERS:'ezffshop_orders',PAYMENT_START_TIME:'ezffshop_payment_start_time',USERS:'ezffshop_users'};
+        
+        let darkMode=true,currentPage='home',selectedGame=null,selectedDenom=null,selectedPayment=null,detectedAccount=null,currentOrder=null;
+        let paymentTimer=null,paymentStartTime=null,otpTimer=null,otpSeconds=60,generatedOTP='',registerData=null,currentDenominations=[];
+        window.showAllGames=false;
+        
+        const body=document.body,themeToggle=document.getElementById('theme-toggle'),logo=document.getElementById('logo');
+        const mobileMenuBtn=document.getElementById('mobile-menu-btn'),mobileMenuClose=document.getElementById('mobile-menu-close');
+        const mobileMenu=document.getElementById('mobile-menu'),mobileMenuOverlay=document.getElementById('mobile-menu-overlay');
+        const mobileNavHome=document.getElementById('mobile-nav-home'),mobileNavTrack=document.getElementById('mobile-nav-track');
+        const mobileNavLogin=document.getElementById('mobile-nav-login'),loginBtn=document.getElementById('login-btn');
+        const modalClose=document.getElementById('modal-close'),loginModal=document.getElementById('login-modal');
+        const loginModalBtn=document.getElementById('login-modal-btn'),cancelBtn=document.getElementById('cancel-btn');
+        const confirmModal=document.getElementById('confirm-modal'),payBtn=document.getElementById('pay-btn');
+        const searchOrderBtn=document.getElementById('search-order'),orderIdInput=document.getElementById('order-id');
+        const registerLink=document.getElementById('register-link'),downloadQrBtn=document.getElementById('download-qr-btn');
+        const gameSearchInput=document.getElementById('game-search'),paymentCompletePage=document.getElementById('payment-complete-page');
+        const paymentCompleteBtn=document.getElementById('payment-complete-btn'),backToHomeBtn=document.getElementById('back-to-home-btn');
+        const buyAgainBtn=document.getElementById('buy-again-btn'),registerModal=document.getElementById('register-modal');
+        const registerModalClose=document.getElementById('register-modal-close'),registerSubmitBtn=document.getElementById('register-submit-btn');
+        const loginFromRegisterLink=document.getElementById('login-from-register-link'),registerForm=document.getElementById('register-form');
+        const otpVerification=document.getElementById('otp-verification'),verifyOtpBtn=document.getElementById('verify-otp-btn');
+        const resendOtp=document.getElementById('resend-otp'),changePhoneLink=document.getElementById('change-phone-link');
+        const otpTimerElement=document.getElementById('otp-timer'),homePage=document.getElementById('home-page');
+        const detailPage=document.getElementById('detail-page'),paymentPage=document.getElementById('payment-page');
+        const trackPage=document.getElementById('track-page'),gamesGrid=document.getElementById('games-grid');
+        
+        function toggleMobileMenu(){mobileMenu.classList.toggle('active');mobileMenuOverlay.classList.toggle('active')}
+        function saveToStorage(k,d){try{localStorage.setItem(k,JSON.stringify(d));return true}catch(e){console.error('Error saving:',e);showNotification('error','Gagal menyimpan data');return false}}
+        function getFromStorage(k){try{const d=localStorage.getItem(k);return d?JSON.parse(d):null}catch(e){console.error('Error reading:',e);return null}}
+        function saveThemePreference(){saveToStorage(STORAGE_KEYS.THEME,darkMode)}
+        function loadThemePreference(){const s=getFromStorage(STORAGE_KEYS.THEME);if(s!==null)darkMode=s}
+        function saveOrder(o){const os=getFromStorage(STORAGE_KEYS.ORDERS)||[];os.push(o);saveToStorage(STORAGE_KEYS.ORDERS,os)}
+        function getOrders(){return getFromStorage(STORAGE_KEYS.ORDERS)||[]}
+        function saveUser(u){const us=getFromStorage(STORAGE_KEYS.USERS)||[];us.push(u);saveToStorage(STORAGE_KEYS.USERS,us)}
+        function getUsers(){return getFromStorage(STORAGE_KEYS.USERS)||[]}
+        function getDenominationsForGame(g){if(g.toLowerCase().includes('free fire'))return freeFireDenominations;if(g.toLowerCase().includes('mobile legends'))return mobileLegendsDenominations;return defaultDenominations}
+        function calculateTotal(d,p){if(!d||!p)return{basePrice:0,fee:0,uniqueCode:0,total:0};let f=0;const pr=d.numericPrice;if(p.fee){if(p.fee<1)f=Math.round(pr*p.fee);else f=p.fee}
+        const u=new Date().getTime()%1000;return{basePrice:pr,fee:f,uniqueCode:u,total:pr+f+u}}
+        function detectAccount(u,s){const a=fakeAccountsDB.find(acc=>acc.userId===u&&(!s||acc.server===s));if(a&&selectedGame){if(a.game.toLowerCase().includes(selectedGame.name.toLowerCase())||selectedGame.name.toLowerCase().includes(a.game.toLowerCase()))return a}
+        return{userId:u,username:`Player_${u.slice(-4)}`,server:s||'Default',game:selectedGame?selectedGame.name:'Unknown'}}
+        function showNotification(t,m,d=5000){const c=document.getElementById('notification-container');if(!c)return;const n=document.createElement('div');n.className=`notification ${t}`;const i=t==='success'?'check-circle':t==='error'?'exclamation-circle':t==='warning'?'exclamation-triangle':'info-circle'
+        n.innerHTML=`<i class="fas fa-${i} notification-icon"></i><span>${m}</span><button class="notification-close"><i class="fas fa-times"></i></button>`;c.appendChild(n);setTimeout(()=>n.remove(),d);n.querySelector('.notification-close').addEventListener('click',()=>n.remove())}
+        function debounce(f,w){let t;return function(...a){const l=()=>{clearTimeout(t);f(...a)};clearTimeout(t);t=setTimeout(l,w)}}
+        function scrollToGame(g){const c=document.querySelectorAll('.game-card');for(let card of c){const n=card.querySelector('.game-name');if(n&&n.textContent.toLowerCase().includes(g.toLowerCase())){card.scrollIntoView({behavior:'smooth',block:'center'});card.classList.add('pulse-animation');setTimeout(()=>card.classList.remove('pulse-animation'),1000);break}}}
+        function toggleTheme(){darkMode=!darkMode;if(darkMode){body.classList.add('dark-mode');themeToggle.innerHTML='<i class="fas fa-sun"></i>';showNotification('info','Mode gelap diaktifkan')}else{body.classList.remove('dark-mode');themeToggle.innerHTML='<i class="fas fa-moon"></i>';showNotification('info','Mode terang diaktifkan')}saveThemePreference()}
+        function navigateTo(p){currentPage=p;homePage.classList.add('hidden');detailPage.classList.add('hidden');paymentPage.classList.add('hidden');trackPage.classList.add('hidden');paymentCompletePage.classList.add('hidden');if(p==='payment'){paymentPage.classList.remove('hidden');paymentCompleteBtn.style.display='flex'}else{paymentCompleteBtn.style.display='none'}
+        if(p==='home'){homePage.classList.remove('hidden');loadGames();if(gameSearchInput)gameSearchInput.value=''}else if(p==='detail'){detailPage.classList.remove('hidden');if(selectedGame)loadGameDetail()}else if(p==='payment'){paymentPage.classList.remove('hidden');if(currentOrder)loadPaymentPage()}else if(p==='payment-complete'){paymentCompletePage.classList.remove('hidden');loadPaymentCompletePage()}else if(p==='track')trackPage.classList.remove('hidden')
+        if(p!=='home')window.showAllGames=false;if(mobileMenu.classList.contains('active'))toggleMobileMenu();window.scrollTo(0,0)}
+        function showMoreGames(){window.showAllGames=true;const c=document.getElementById('show-more-container');if(c)c.remove();loadGames();showNotification('info','Menampilkan semua game');setTimeout(()=>{const l=document.querySelector('.game-card:last-child');if(l)l.scrollIntoView({behavior:'smooth',block:'nearest'})},300)}
+        function selectGame(g){selectedGame=g;detectedAccount=null;selectedDenom=null;selectedPayment=null;currentDenominations=getDenominationsForGame(g.name);navigateTo('detail');showNotification('info',`Memuat halaman ${g.name}`)}
+        function loadGames(){if(!gamesGrid)return;gamesGrid.innerHTML='';const g=window.showAllGames?games:games.slice(0,10);g.forEach(game=>{const c=document.createElement('div');c.className='game-card';c.onclick=()=>selectGame(game);c.innerHTML=`<div class="game-img-container" style="background:linear-gradient(45deg,${game.placeholderColor}99,${game.placeholderColor}66)"><img src="${game.img}" alt="${game.name}" class="game-img" loading="lazy"></div><div class="game-info"><p class="game-category">${game.category}</p><h4 class="game-name">${game.name}</h4></div><div class="game-arrow"><div class="arrow-icon"><i class="fas fa-chevron-right text-white text-sm"></i></div></div>`;gamesGrid.appendChild(c)})
+        if(games.length>10&&!window.showAllGames){const e=document.getElementById('show-more-container');if(e)e.remove();const c=document.createElement('div');c.className='show-more-container';c.id='show-more-container';c.innerHTML=`<button class="show-more-btn" id="show-more-btn"><i class="fas fa-chevron-down"></i>Tampilkan Lainnya</button>`;gamesGrid.parentNode.insertBefore(c,gamesGrid.nextSibling);setTimeout(()=>{const b=document.getElementById('show-more-btn');if(b)b.addEventListener('click',showMoreGames)},100)}setupGameSearch()}
+        function setupGameSearch(){if(!gameSearchInput)return;const h=debounce(function(){const s=this.value.toLowerCase();const c=document.querySelectorAll('.game-card');let f=false;c.forEach(card=>{const n=card.querySelector('.game-name').textContent.toLowerCase();const ct=card.querySelector('.game-category').textContent.toLowerCase();if(n.includes(s)||ct.includes(s)){card.style.display='block';card.classList.add('pulse-animation');setTimeout(()=>card.classList.remove('pulse-animation'),500);f=true;if(s&&!f)setTimeout(()=>scrollToGame(s),300)}else card.style.display='none'})
+        const m=document.getElementById('no-results-message');if(!f&&s){if(!m){const d=document.createElement('div');d.id='no-results-message';d.className='text-center py-8 text-gray-500';d.innerHTML=`<i class="fas fa-search fa-2x mb-4"></i><p class="text-lg">Tidak ada game yang cocok dengan "${s}"</p><p class="text-sm mt-2">Coba gunakan kata kunci yang berbeda</p>`;gamesGrid.appendChild(d)}}else if(m)m.remove()},300);gameSearchInput.addEventListener('input',h);gameSearchInput.addEventListener('keypress',function(e){if(e.key==='Enter'){const s=this.value.toLowerCase();if(s){const c=Array.from(document.querySelectorAll('.game-card'));const f=c.find(card=>card.style.display!=='none'&&card.querySelector('.game-name').textContent.toLowerCase().includes(s));if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.classList.add('pulse-animation');setTimeout(()=>f.classList.remove('pulse-animation'),1000)}}}})}
+        function loadGameDetail(){const d=document.getElementById('detail-content');if(!d)return;d.innerHTML='';const l=document.createElement('div');l.className='game-info-card';l.innerHTML=`<img src="${selectedGame.img}" alt="${selectedGame.name}" class="detail-game-img"><h2 class="detail-game-name">${selectedGame.name}</h2><p class="detail-game-desc">Top Up ${selectedGame.name} di EZFFSHOP murah, aman dan terpercaya. Proses hanya 1-3 detik otomatis 24 jam.</p><div class="feature-list"><div class="feature-item"><i class="fas fa-check-circle feature-icon"></i><span>Proses Instan</span></div><div class="feature-item"><i class="fas fa-check-circle feature-icon"></i><span>Buka 24 Jam</span></div><div class="feature-item"><i class="fas fa-check-circle feature-icon"></i><span>Customer Service 24/7</span></div></div>`
+        const r=document.createElement('div');r.className='space-y-8';r.innerHTML=`<section class="step-card" id="step-1"><div class="step-header"><div class="step-number">1</div><h3 class="step-title">Lengkapi Data Akun</h3></div><div class="input-group"><div><label class="input-label">User ID</label><input type="text" id="user-id" placeholder="Masukkan User ID" class="form-input"></div><div><label class="input-label">Zone ID / Server</label><input type="text" id="server-id" placeholder="Contoh: (1234)" class="form-input"></div></div><div id="account-detected" class="account-detected hidden"><div class="detected-text"><i class="fas fa-user-check"></i><span>Akun terdeteksi: <span id="detected-username" class="detected-username"></span></span></div></div><p class="info-text">*Untuk mengetahui User ID Anda, silakan klik menu profil di dalam game.</p></section><section class="step-card" id="step-2"><div class="step-header"><div class="step-number">2</div><h3 class="step-title">Pilih Nominal Top Up</h3></div><div class="denominations-grid" id="denominations-grid"></div></section><section class="step-card" id="step-3"><div class="step-header"><div class="step-number">3</div><h3 class="step-title">Pilih Metode Pembayaran</h3></div><div id="payment-categories"></div><div id="transaction-detail" class="transaction-detail hidden"><h4 class="transaction-title"><i class="fas fa-receipt"></i>Detail Transaksi</h4><div class="transaction-info" id="transaction-info"></div></div></section><section class="step-card" id="step-4"><div class="step-header"><div class="step-number">4</div><h3 class="step-title">Konfirmasi Kontak</h3></div><div class="input-group mb-8"><div><label class="input-label">Nomor WhatsApp</label><input type="text" id="phone" placeholder="08xxxxxxxx" class="form-input"></div><div><label class="input-label">Email (Opsional)</label><input type="email" id="email" placeholder="nama@email.com" class="form-input"></div></div><button class="buy-btn" id="buy-btn" disabled>BELI SEKARANG</button></section>`
+        d.appendChild(l);d.appendChild(r);loadDenominations();loadPaymentCategories();setTimeout(()=>{const b=document.getElementById('buy-btn'),u=document.getElementById('user-id'),s=document.getElementById('server-id'),p=document.getElementById('phone'),e=document.getElementById('email')
+        if(b)b.addEventListener('click',verifyOrder);if(u){u.addEventListener('input',debounce(checkAccountDetection,500));u.addEventListener('input',updateBuyButton)}if(s)s.addEventListener('input',debounce(checkAccountDetection,500));if(p)p.addEventListener('input',updateBuyButton);if(e)e.addEventListener('input',updateBuyButton)},100)}
+        function checkAccountDetection(){const u=document.getElementById('user-id'),s=document.getElementById('server-id'),a=document.getElementById('account-detected'),d=document.getElementById('detected-username')
+        if(!u||!a||!d)return;const uid=u.value,ser=s?s.value:'';if(uid.length>=4){detectedAccount=detectAccount(uid,ser);a.classList.remove('hidden');d.textContent=detectedAccount.username;updateTransactionDetail();a.classList.add('pulse-animation');setTimeout(()=>a.classList.remove('pulse-animation'),500)}else{if(a)a.classList.add('hidden');detectedAccount=null}}
+        function loadDenominations(){const g=document.getElementById('denominations-grid');if(!g)return;g.innerHTML='';currentDenominations.forEach(d=>{const c=document.createElement('div');c.className='denomination-card';if(selectedDenom&&selectedDenom.id===d.id)c.classList.add('selected');c.onclick=()=>selectDenomination(d);c.innerHTML=`<p class="denomination-amount">${d.amount}</p><p class="denomination-price">${d.price}</p>${selectedDenom&&selectedDenom.id===d.id?'<div class="selected-badge"><i class="fas fa-check text-white"></i></div>':''}`;g.appendChild(c)})}
+        function selectDenomination(d){selectedDenom=d;loadDenominations();updatePaymentPrices();updateTransactionDetail();updateBuyButton();showNotification('success',`Nominal ${d.amount} dipilih`)}
+        function loadPaymentCategories(){const c=document.getElementById('payment-categories');if(!c)return;c.innerHTML='';const q=paymentMethods.filter(pm=>pm.category==='qr');if(q.length>0){const qc=createPaymentCategory('QRIS',q);c.appendChild(qc)}const e=paymentMethods.filter(pm=>pm.category==='ewallet');if(e.length>0){const ec=createPaymentCategory('E-Wallet',e);c.appendChild(ec)}const d=paymentMethods.filter(pm=>pm.category==='debit');if(d.length>0){const dc=createPaymentCategory('Virtual Account / Debit',d);c.appendChild(dc)}}
+        function createPaymentCategory(t,m){const d=document.createElement('div');d.className='payment-category';const ti=document.createElement('div');ti.className='category-title';ti.innerHTML=`<i class="fas fa-tags"></i> ${t}`;const l=document.createElement('div');l.className='payment-methods-list';m.forEach(pm=>{const p=document.createElement('div');p.className='payment-method';if(selectedPayment&&selectedPayment.id===pm.id)p.classList.add('selected');p.onclick=()=>selectPaymentMethod(pm);let dp='Pilih Nominal';if(selectedDenom){const t=calculateTotal(selectedDenom,pm);dp=formatCurrency(t.total)}p.innerHTML=`<div class="payment-left"><div class="payment-icon-container"><i class="${pm.icon}"></i></div><div><p class="payment-name">${pm.name}</p><p class="payment-type">${pm.type}</p></div></div><div class="text-right"><p class="payment-price">${dp}</p></div>`;l.appendChild(p)});d.appendChild(ti);d.appendChild(l);return d}
+        function formatCurrency(a){return`Rp ${a.toLocaleString('id-ID')},-`}
+        function selectPaymentMethod(pm){selectedPayment=pm;const a=document.querySelectorAll('.payment-method');a.forEach(m=>m.classList.remove('selected'));const n=document.querySelectorAll('.payment-name');let s=null;n.forEach((e,i)=>{if(e.textContent===pm.name)s=e.closest('.payment-method')});if(s){s.classList.add('selected');s.classList.add('pulse-animation');setTimeout(()=>s.classList.remove('pulse-animation'),500)}updatePaymentPrices();updateTransactionDetail();updateBuyButton();showNotification('success',`Metode pembayaran ${pm.name} dipilih`)}
+        function updatePaymentPrices(){const p=document.querySelectorAll('.payment-price'),m=document.querySelectorAll('.payment-method');m.forEach((method,i)=>{const n=method.querySelector('.payment-name').textContent;const pm=paymentMethods.find(p=>p.name===n);if(selectedDenom&&pm){const t=calculateTotal(selectedDenom,pm);p[i].textContent=formatCurrency(t.total)}else if(selectedDenom)p[i].textContent=selectedDenom.price})}
+        function updateTransactionDetail(){const t=document.getElementById('transaction-detail'),i=document.getElementById('transaction-info'),u=document.getElementById('user-id'),uid=u?u.value:'';if(!t||!i)return;if(selectedPayment&&selectedDenom&&uid){t.classList.remove('hidden');const to=calculateTotal(selectedDenom,selectedPayment);i.innerHTML=`<div class="transaction-row"><span class="transaction-label">Game:</span><span class="transaction-value">${selectedGame.name}</span></div><div class="transaction-row"><span class="transaction-label">User ID:</span><span class="transaction-value blue">${uid}</span></div>${detectedAccount?`<div class="transaction-row"><span class="transaction-label">Username:</span><span class="transaction-value green">${detectedAccount.username}</span></div>`:''}<div class="transaction-row"><span class="transaction-label">Item:</span><span class="transaction-value">${selectedDenom.amount}</span></div><div class="transaction-row"><span class="transaction-label">Harga:</span><span class="transaction-value">${selectedDenom.price}</span></div><div class="transaction-row"><span class="transaction-label">Fee:</span><span class="transaction-value">${formatCurrency(to.fee)}</span></div><div class="transaction-row"><span class="transaction-label">Metode Pembayaran:</span><span class="transaction-value">${selectedPayment.name}</span></div><div class="transaction-row"><span class="transaction-label">Total Pembayaran:</span><span class="transaction-value yellow">${formatCurrency(to.total)}</span></div>`}else t.classList.add('hidden')}
+        function updateBuyButton(){const b=document.getElementById('buy-btn');if(!b)return;const u=document.getElementById('user-id'),p=document.getElementById('phone'),uid=u?u.value:'',ph=p?p.value:'';if(uid&&ph&&selectedDenom&&selectedPayment)b.disabled=false;else b.disabled=true}
+        function isValidEmail(e){const r=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;return r.test(e)}
+        function isValidPhone(p){const r=/^[0-9]{10,15}$/;return r.test(p)}
+        function verifyOrder(){const u=document.getElementById('user-id'),s=document.getElementById('server-id'),p=document.getElementById('phone'),e=document.getElementById('email');if(!u||!p)return;const uid=u.value,ser=s?s.value:'',ph=p.value,em=e?e.value:'';try{if(!uid||!ph||!selectedDenom||!selectedPayment)throw new Error('Harap lengkapi semua data yang diperlukan!');if(ph.length<10||ph.length>15)throw new Error('Nomor WhatsApp harus 10-15 digit');if(em&&!isValidEmail(em))throw new Error('Format email tidak valid');const b=document.getElementById('buy-btn');if(!b)return;const o=b.textContent;b.innerHTML='<span class="flex items-center justify-center gap-2"><div class="spinner"></div>MEMVERIFIKASI...</span>';b.classList.add('loading');b.disabled=true;setTimeout(()=>{b.innerHTML=o;b.classList.remove('loading');b.disabled=false;showConfirmationModal(uid,ser,ph,em)},1500)}catch(err){showNotification('error',err.message);const c=document.querySelectorAll('.step-card');c.forEach(card=>{card.classList.add('shake-animation');setTimeout(()=>card.classList.remove('shake-animation'),500)})}}
+        function showConfirmationModal(u,s,p,e){const c=document.getElementById('confirm-content');if(!c)return;const t=calculateTotal(selectedDenom,selectedPayment);const o=`ML-${Date.now().toString().slice(-10)}-${Math.random().toString(36).substring(2,10).toUpperCase()}`;currentOrder={orderId:o,game:selectedGame,userId:u,server:s,phone:p,email:e,denomination:selectedDenom,paymentMethod:selectedPayment,total:t,status:'pending',date:new Date().toLocaleDateString('id-ID'),timestamp:Date.now()};saveOrder(currentOrder);c.innerHTML=`<div class="modal-row"><span class="modal-label">Order ID:</span><span class="modal-value blue">${o}</span></div><div class="modal-row"><span class="modal-label">Game:</span><span class="modal-value">${selectedGame.name}</span></div><div class="modal-row"><span class="modal-label">User ID:</span><span class="modal-value blue">${u}</span></div><div class="modal-row"><span class="modal-label">Username:</span><span class="modal-value green">${detectedAccount?detectedAccount.username:`Player_${u.slice(-4)}`}</span></div><div class="modal-row"><span class="modal-label">Item:</span><span class="modal-value">${selectedDenom.amount}</span></div><div class="modal-row"><span class="modal-label">Metode Pembayaran:</span><span class="modal-value">${selectedPayment.name}</span></div><div class="modal-row"><span class="modal-label">Harga:</span><span class="modal-value">${selectedDenom.price}</span></div><div class="modal-row"><span class="modal-label">Fee:</span><span class="modal-value">${formatCurrency(t.fee)}</span></div><div class="modal-row"><span class="modal-label">Total:</span><span class="modal-value yellow">${formatCurrency(t.total)}</span></div><div class="modal-row"><span class="modal-label">Status:</span><span class="modal-value green">Menunggu Pembayaran</span></div>`;confirmModal.classList.remove('hidden');showNotification('success','Pesanan berhasil dibuat!')}
+        function loadPaymentPage(){if(!currentOrder)return;updateTimerDisplay();const p=document.getElementById('payment-info');if(!p)return;const t=calculateTotal(currentOrder.denomination,currentOrder.paymentMethod);p.innerHTML=`<div class="info-group"><div class="info-label">Tanggal Pembelian</div><div class="info-value">${currentOrder.date}</div></div><div class="info-group"><div class="info-label">Nomor Pesanan</div><div class="info-value">${currentOrder.orderId}</div></div><div class="info-group"><div class="info-label">Metode Pembayaran</div><div class="info-value">${currentOrder.paymentMethod.name}</div></div><div class="info-group"><div class="info-label">Status Pesanan</div><div class="info-value danger">Belum Bayar</div></div>`;const g=document.getElementById('payment-game-title');if(g)g.textContent=currentOrder.game.name;const u=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val};u('payment-item',currentOrder.denomination.amount);u('payment-user-id',currentOrder.userId);u('payment-price',currentOrder.denomination.price);u('payment-fee',formatCurrency(t.fee));u('payment-total',formatCurrency(t.total));startPaymentTimer()}
+        function loadPaymentCompletePage(){if(!currentOrder)return;const c=document.getElementById('complete-detail-content');if(c){const t=calculateTotal(currentOrder.denomination,currentOrder.paymentMethod);c.innerHTML=`<div class="complete-detail-row"><span class="complete-detail-label">Order ID:</span><span class="complete-detail-value">${currentOrder.orderId}</span></div><div class="complete-detail-row"><span class="complete-detail-label">Tanggal:</span><span class="complete-detail-value">${currentOrder.date}</span></div><div class="complete-detail-row"><span class="complete-detail-label">Game:</span><span class="complete-detail-value">${currentOrder.game.name}</span></div><div class="complete-detail-row"><span class="complete-detail-label">User ID:</span><span class="complete-detail-value">${currentOrder.userId}</span></div><div class="complete-detail-row"><span class="complete-detail-label">Metode Pembayaran:</span><span class="complete-detail-value">${currentOrder.paymentMethod.name}</span></div><div class="complete-detail-row"><span class="complete-detail-label">Total Pembayaran:</span><span class="complete-detail-value">${formatCurrency(t.total)}</span></div>`}
+        const d=document.getElementById('complete-diamond-amount');if(d)d.textContent=currentOrder.denomination.amount;const g=document.getElementById('complete-game-name');if(g)g.textContent=currentOrder.game.name;const o=getOrders();const u=o.map(order=>{if(order.orderId===currentOrder.orderId)return{...order,status:'completed'};return order});saveToStorage(STORAGE_KEYS.ORDERS,u);showNotification('success','Diamond berhasil masuk ke akun game Anda!',5000)}
+        function goToPaymentCompletePage(){if(!currentOrder){showNotification('warning','Tidak ada data pesanan yang ditemukan');return}currentOrder.status='completed';navigateTo('payment-complete')}
+        function updateTimerDisplay(){const t=document.getElementById('timer-display');if(!t)return;if(!paymentStartTime){paymentStartTime=Date.now();localStorage.setItem(STORAGE_KEYS.PAYMENT_START_TIME,paymentStartTime)}else paymentStartTime=parseInt(paymentStartTime);const n=Date.now(),e=n-paymentStartTime,tot=24*60*60*1000,left=Math.max(0,tot-e),h=Math.floor(left/(1000*60*60)),m=Math.floor((left%(1000*60*60))/(1000*60)),s=Math.floor((left%(1000*60))/1000),fh=h.toString().padStart(2,'0'),fm=m.toString().padStart(2,'0'),fs=s.toString().padStart(2,'0')
+        t.innerHTML=`<div class="timer-unit"><div class="timer-value">${fh}</div><div class="timer-label">Jam</div></div><div class="timer-unit"><div class="timer-value">${fm}</div><div class="timer-label">Menit</div></div><div class="timer-unit"><div class="timer-value">${fs}</div><div class="timer-label">Detik</div></div>`;if(left<=0){if(paymentTimer)clearInterval(paymentTimer);const p=document.querySelector('.payment-status');if(p){p.textContent='Waktu Habis';p.style.color='#ef4444'}t.innerHTML=`<div class="timer-unit"><div class="timer-value">00</div><div class="timer-label">Jam</div></div><div class="timer-unit"><div class="timer-value">00</div><div class="timer-label">Menit</div></div><div class="timer-unit"><div class="timer-value">00</div><div class="timer-label">Detik</div>`;showNotification('error','Waktu pembayaran telah habis')}}
+        function startPaymentTimer(){if(paymentTimer)clearInterval(paymentTimer);const s=localStorage.getItem(STORAGE_KEYS.PAYMENT_START_TIME);if(s)paymentStartTime=parseInt(s);else{paymentStartTime=Date.now();localStorage.setItem(STORAGE_KEYS.PAYMENT_START_TIME,paymentStartTime)}updateTimerDisplay();paymentTimer=setInterval(updateTimerDisplay,1000)}
+        function searchOrder(){const o=orderIdInput.value;if(!o){showNotification('warning','Masukkan ID Transaksi terlebih dahulu!');return}const os=getOrders(),order=os.find(o=>o.orderId===o);if(order){currentOrder=order;navigateTo('payment');showNotification('success','Pesanan ditemukan!')}else showNotification('error',`Pesanan dengan ID ${o} tidak ditemukan.`)}
+        function generateOTP(){return Math.floor(100000+Math.random()*900000).toString()}
+        function startOTPTimer(){if(otpTimer)clearInterval(otpTimer);otpSeconds=60;otpTimerElement.textContent=otpSeconds;otpTimer=setInterval(()=>{otpSeconds--;otpTimerElement.textContent=otpSeconds;if(otpSeconds<=0){clearInterval(otpTimer);document.getElementById('resend-otp-container').style.display='block'}},1000)}
+        function setupOTPInput(){const i=document.querySelectorAll('.otp-input');i.forEach((input,idx)=>{input.addEventListener('input',e=>{input.value=input.value.replace(/[^0-9]/g,'');if(input.value.length===1&&idx<i.length-1)i[idx+1].focus()});input.addEventListener('keydown',e=>{if(e.key==='Backspace'&&input.value===''&&idx>0)i[idx-1].focus()})})}
+        function getOTPValue(){let o='';document.querySelectorAll('.otp-input').forEach(i=>o+=i.value);return o}
+        function resetOTPInput(){document.querySelectorAll('.otp-input').forEach(i=>i.value='');document.getElementById('otp-1').focus()}
+        function handleRegister(){const u=document.getElementById('register-username').value,p=document.getElementById('register-phone').value,pw=document.getElementById('register-password').value,cp=document.getElementById('register-confirm-password').value
+        try{if(!u||!p||!pw||!cp)throw new Error('Harap lengkapi semua data!');if(u.length<3)throw new Error('Username minimal 3 karakter');if(!isValidPhone(p))throw new Error('Nomor telepon tidak valid');if(pw.length<6)throw new Error('Password minimal 6 karakter');if(pw!==cp)throw new Error('Password tidak cocok');const us=getUsers();if(us.find(user=>user.username===u))throw new Error('Username sudah digunakan');if(us.find(user=>user.phone===p))throw new Error('Nomor telepon sudah terdaftar')
+        registerData={username:u,phone:p,password:pw};generatedOTP=generateOTP();showNotification('info',`Kode OTP ${generatedOTP} telah dikirim ke WhatsApp Anda. (Simulasi)`);registerForm.classList.add('hidden');otpVerification.classList.remove('hidden');setupOTPInput();startOTPTimer();resetOTPInput();document.getElementById('otp-1').focus()}catch(err){showNotification('error',err.message)}}
+        function verifyOTP(){const e=getOTPValue();if(e.length!==6){showNotification('error','Harap masukkan 6 digit kode OTP');return}if(e===generatedOTP){const u={id:Date.now(),username:registerData.username,phone:registerData.phone,password:registerData.password,createdAt:new Date().toISOString()};saveUser(u);showNotification('success','Pendaftaran berhasil! Akun Anda telah dibuat.');registerModal.classList.add('hidden');document.getElementById('register-username').value='';document.getElementById('register-phone').value='';document.getElementById('register-password').value='';document.getElementById('register-confirm-password').value='';registerForm.classList.remove('hidden');otpVerification.classList.add('hidden');if(otpTimer)clearInterval(otpTimer);setTimeout(()=>loginModal.classList.remove('hidden'),1000)}else{showNotification('error','Kode OTP tidak valid');resetOTPInput()}}
+        function resendOTP(){generatedOTP=generateOTP();showNotification('info',`Kode OTP baru ${generatedOTP} telah dikirim. (Simulasi)`);resetOTPInput();startOTPTimer();document.getElementById('resend-otp-container').style.display='none'}
+        function setupEventListeners(){if(mobileMenuBtn)mobileMenuBtn.addEventListener('click',toggleMobileMenu);if(mobileMenuClose)mobileMenuClose.addEventListener('click',toggleMobileMenu);if(mobileMenuOverlay)mobileMenuOverlay.addEventListener('click',toggleMobileMenu);if(mobileNavHome)mobileNavHome.addEventListener('click',()=>navigateTo('home'));if(mobileNavTrack)mobileNavTrack.addEventListener('click',()=>navigateTo('track'));if(mobileNavLogin)mobileNavLogin.addEventListener('click',()=>{if(loginModal){loginModal.classList.remove('hidden');toggleMobileMenu()}});if(themeToggle)themeToggle.addEventListener('click',toggleTheme);if(logo)logo.addEventListener('click',()=>navigateTo('home'));if(loginBtn)loginBtn.addEventListener('click',()=>{if(loginModal)loginModal.classList.remove('hidden')});if(modalClose)modalClose.addEventListener('click',()=>{if(loginModal)loginModal.classList.add('hidden')});if(loginModalBtn)loginModalBtn.addEventListener('click',()=>{showNotification('success','Login berhasil! ');if(loginModal)loginModal.classList.add('hidden')});if(registerLink)registerLink.addEventListener('click',()=>{if(loginModal)loginModal.classList.add('hidden');if(registerModal)registerModal.classList.remove('hidden')});if(registerModalClose)registerModalClose.addEventListener('click',()=>{if(registerModal)registerModal.classList.add('hidden')});if(registerSubmitBtn)registerSubmitBtn.addEventListener('click',handleRegister);if(loginFromRegisterLink)loginFromRegisterLink.addEventListener('click',()=>{if(registerModal)registerModal.classList.add('hidden');if(loginModal)loginModal.classList.remove('hidden')});if(verifyOtpBtn)verifyOtpBtn.addEventListener('click',verifyOTP);if(resendOtp)resendOtp.addEventListener('click',resendOTP);if(changePhoneLink)changePhoneLink.addEventListener('click',()=>{otpVerification.classList.add('hidden');registerForm.classList.remove('hidden');if(otpTimer)clearInterval(otpTimer)});if(cancelBtn)cancelBtn.addEventListener('click',()=>{if(confirmModal)confirmModal.classList.add('hidden')});if(payBtn)payBtn.addEventListener('click',()=>{if(confirmModal)confirmModal.classList.add('hidden');navigateTo('payment')});if(searchOrderBtn)searchOrderBtn.addEventListener('click',searchOrder);if(downloadQrBtn)downloadQrBtn.addEventListener('click',()=>{showNotification('success','Kode QR berhasil diunduh! ')});if(paymentCompleteBtn)paymentCompleteBtn.addEventListener('click',goToPaymentCompletePage);if(backToHomeBtn)backToHomeBtn.addEventListener('click',()=>navigateTo('home'));if(buyAgainBtn)buyAgainBtn.addEventListener('click',()=>{if(currentOrder&&currentOrder.game){selectedGame=currentOrder.game;currentDenominations=getDenominationsForGame(selectedGame.name);navigateTo('detail')}else navigateTo('home')});window.addEventListener('click',e=>{if(e.target===loginModal)loginModal.classList.add('hidden');if(e.target===registerModal)registerModal.classList.add('hidden');if(e.target===confirmModal)confirmModal.classList.add('hidden')})}
+        function showLoading(){const l=document.getElementById('loading-overlay');if(l)l.classList.remove('hidden')}
+        function hideLoading(){const l=document.getElementById('loading-overlay');if(l)l.classList.add('hidden')}
+        function initApp(){showLoading();loadThemePreference();if(darkMode){body.classList.add('dark-mode');if(themeToggle)themeToggle.innerHTML='<i class="fas fa-sun"></i>'}else{body.classList.remove('dark-mode');if(themeToggle)themeToggle.innerHTML='<i class="fas fa-moon"></i>'}setupEventListeners();setTimeout(()=>{loadGames();hideLoading();navigateTo('home');showNotification('info','Selamat datang di EZFFSHOP!',3000)},1000)}
+        document.addEventListener('DOMContentLoaded',initApp);
+    </script>
+</body>
+</html>
